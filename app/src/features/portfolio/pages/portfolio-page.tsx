@@ -13,15 +13,19 @@ import {
 } from "@mui/material";
 import { motion } from "framer-motion";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BlurFade } from "@/components/magicui/blur-fade";
 import Logo from "@/shared/components/logo";
 import ProtectedImage from "@/shared/components/protected-image";
+import YouTubeDialog from "@/shared/components/youtube-dialog";
+import ImageLightbox from "@/shared/components/image-lightbox";
 import { useColorMode } from "@/shared/hooks/use-color-mode";
 import {
   getPortfolioGalleryItems,
   isWorkCategory,
+  type PortfolioPhoto,
   type WorkCategory,
 } from "@/shared/portfolio-media";
 
@@ -33,6 +37,7 @@ const CATEGORIES: Array<"All" | WorkCategory> = [
   "Events",
   "Everyday",
   "Lessons",
+  "Trainings",
 ];
 
 /** Full portfolio gallery page with category filtering. */
@@ -45,6 +50,8 @@ function PortfolioPage(): React.JSX.Element {
   const [activeCategory, setActiveCategory] = useState<"All" | WorkCategory>(
     initialCategory,
   );
+  const [activeVideo, setActiveVideo] = useState<PortfolioPhoto | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const { mode } = useColorMode();
   const isDark = mode === "dark";
   const portfolioItems = getPortfolioGalleryItems();
@@ -53,6 +60,24 @@ function PortfolioPage(): React.JSX.Element {
     activeCategory === "All"
       ? portfolioItems
       : portfolioItems.filter((item) => item.category === activeCategory);
+
+  // Photos only (no videos or placeholders), in the order shown on screen
+  const viewablePhotos = filteredItems.flatMap((item) =>
+    item.src != null && item.videoId == null
+      ? [{ id: item.id, src: item.src, label: item.label }]
+      : [],
+  );
+
+  const openItem = (item: PortfolioPhoto): void => {
+    if (item.videoId != null) {
+      setActiveVideo(item);
+      return;
+    }
+    const photoIndex = viewablePhotos.findIndex((photo) => photo.id === item.id);
+    if (photoIndex >= 0) {
+      setLightboxIndex(photoIndex);
+    }
+  };
 
   return (
     <Box
@@ -145,6 +170,7 @@ function PortfolioPage(): React.JSX.Element {
         >
           {filteredItems.map((item, index) => {
             const photoSrc = item.src;
+            const isClickable = photoSrc != null;
 
             return (
             <motion.div
@@ -157,6 +183,32 @@ function PortfolioPage(): React.JSX.Element {
               style={{ breakInside: "avoid", marginBottom: 8 }}
             >
               <Box
+                role={isClickable ? "button" : undefined}
+                tabIndex={isClickable ? 0 : undefined}
+                aria-label={
+                  isClickable
+                    ? item.videoId != null
+                      ? `Play video: ${item.label}`
+                      : `View photo: ${item.label}`
+                    : undefined
+                }
+                onClick={
+                  isClickable
+                    ? (): void => {
+                        openItem(item);
+                      }
+                    : undefined
+                }
+                onKeyDown={
+                  isClickable
+                    ? (event: React.KeyboardEvent): void => {
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          openItem(item);
+                        }
+                      }
+                    : undefined
+                }
                 sx={{
                   position: "relative",
                   aspectRatio:
@@ -175,17 +227,14 @@ function PortfolioPage(): React.JSX.Element {
                         : `linear-gradient(${String(135 + index * 20)}deg, rgba(183, 110, 121, ${String(0.06 + (index % 5) * 0.03)}) 0%, rgba(245, 230, 211, 0.25) 100%)`,
                   border: 1,
                   borderColor: "divider",
-                  cursor: "pointer",
+                  cursor: isClickable ? "pointer" : "default",
                   transition: "all 0.3s ease",
                   "&:hover": {
                     borderColor: "primary.main",
-                    transform: "scale(1.02)",
+                    transform: "scale(1.04)",
                     boxShadow: isDark
                       ? "0 8px 24px rgba(183, 110, 121, 0.2)"
                       : "0 8px 24px rgba(183, 110, 121, 0.12)",
-                  },
-                  "&:hover .portfolio-label": {
-                    opacity: 1,
                   },
                 }}
               >
@@ -223,29 +272,36 @@ function PortfolioPage(): React.JSX.Element {
                     </Typography>
                   </Box>
                 )}
-                {/* --- Hover overlay with label --- */}
-                <Box
-                  className="portfolio-label"
-                  sx={{
-                    position: "absolute",
-                    inset: 0,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    bgcolor: isDark
-                      ? "rgba(0,0,0,0.5)"
-                      : "rgba(255,255,255,0.6)",
-                    opacity: 0,
-                    transition: "opacity 0.3s ease",
-                  }}
-                >
-                  <Typography
-                    variant="body2"
-                    sx={{ color: "primary.main", fontWeight: 600 }}
+                {/* --- Play badge for YouTube videos --- */}
+                {item.videoId != null && (
+                  <Box
+                    aria-hidden="true"
+                    sx={{
+                      position: "absolute",
+                      inset: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      pointerEvents: "none",
+                    }}
                   >
-                    {item.label}
-                  </Typography>
-                </Box>
+                    <Box
+                      sx={{
+                        width: 52,
+                        height: 52,
+                        borderRadius: "50%",
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        bgcolor: "rgba(26, 26, 46, 0.65)",
+                        color: "#FFFFFF",
+                        backdropFilter: "blur(4px)",
+                      }}
+                    >
+                      <PlayArrowIcon fontSize="large" />
+                    </Box>
+                  </Box>
+                )}
 
                 {/* --- Category badge --- */}
                 <Chip
@@ -270,6 +326,22 @@ function PortfolioPage(): React.JSX.Element {
           })}
         </Box>
       </Container>
+      <ImageLightbox
+        items={viewablePhotos}
+        index={lightboxIndex}
+        onClose={(): void => {
+          setLightboxIndex(null);
+        }}
+        onIndexChange={setLightboxIndex}
+      />
+      <YouTubeDialog
+        videoId={activeVideo?.videoId ?? null}
+        title={activeVideo?.label ?? "Portfolio video"}
+        portrait={activeVideo?.aspect === "portrait"}
+        onClose={(): void => {
+          setActiveVideo(null);
+        }}
+      />
     </Box>
   );
 }

@@ -8,6 +8,7 @@ import {
   Box,
   Container,
   Typography,
+  Link,
   Dialog,
   IconButton,
 } from "@mui/material";
@@ -18,12 +19,22 @@ import ChevronRightIcon from "@mui/icons-material/ChevronRight";
 import { ScrollReveal } from "@/components/magicui/scroll-reveal";
 import { BoxReveal } from "@/components/magicui/box-reveal";
 import ProtectedImage from "@/shared/components/protected-image";
+import FeaturedCertificate from "./featured-certificate";
 import CertificateCard, {
   type CertificateItem,
 } from "./certificate-card";
 import { useSnapCarousel } from "../hooks/use-snap-carousel";
 
 const CERTIFICATES: CertificateItem[] = [
+  {
+    src: "/certifications/professional-makeup-class.jpg",
+    course: "Professional Makeup Class",
+    hours: "26 hours",
+    date: "November 1, 8, 22 & 29, 2026",
+    alt: "Certificate of Mentorship for Rhoda Cordova — Professional Makeup Class, 26 hours, Nix Institute of Beauty, November 2026",
+    highlight:
+      "Completed the full requirements of the Professional Makeup Class and is now an official part of the NIB team.",
+  },
   {
     src: "/certifications/fundamentals-of-makeup.jpg",
     course: "Fundamentals of Makeup",
@@ -80,9 +91,19 @@ const CERTIFICATES: CertificateItem[] = [
     date: "August 23, 2026",
     alt: "Certificate of Mentorship for Rhoda Cordova — Classic Hair Masterclass, Nix Institute of Beauty, August 23, 2026",
   },
+  {
+    src: "/certifications/airbrush-masterclass.jpg",
+    course: "Air Brush Masterclass",
+    hours: "8 hours",
+    date: "October 24, 2026",
+    alt: "Certificate of Mentorship for Rhoda Cordova — Air Brush Masterclass, Nix Institute of Beauty, October 24, 2026",
+  },
 ];
 
-const LAST_INDEX = CERTIFICATES.length - 1;
+// --- The first certificate is showcased; the rest fill the carousel/grid ---
+const FEATURED_CERT = CERTIFICATES[0];
+const OTHER_CERTIFICATES = CERTIFICATES.slice(1);
+const LAST_INDEX = OTHER_CERTIFICATES.length - 1;
 
 /** Mentorship certificates from Nix Institute of Beauty. */
 function CertificationsSection(): React.JSX.Element {
@@ -135,11 +156,46 @@ function CertificationsSection(): React.JSX.Element {
                 mx: "auto",
               }}
             >
-              Certificates of Mentorship from Nix Institute of Beauty — makeup
-              and hair masterclasses completed under professional guidance.
+              Certificates of Mentorship from Nix Institute of Beauty — professional
+              makeup class plus airbrush and hair masterclasses, completed under professional guidance.
+            </Typography>
+            <Typography
+              variant="caption"
+              sx={{
+                display: "block",
+                color: "text.secondary",
+                mt: 1.5,
+                maxWidth: 560,
+                mx: "auto",
+              }}
+            >
+              Nix Institute of Beauty is the official makeup team of Miss
+              Universe Philippines. Verify it yourself:{" "}
+              <Link
+                href="https://tribune.net.ph/2023/05/25/beauty-beyond-the-brush"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Daily Tribune
+              </Link>
+              {" · "}
+              <Link
+                href="https://philstar.com/lifestyle/fashion-and-beauty/2023/07/04/2278580/watch-miss-universe-philippines-official-makeup-artist-shares-success-story"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Philstar
+              </Link>
             </Typography>
           </ScrollReveal>
         </Box>
+
+        <FeaturedCertificate
+          cert={FEATURED_CERT}
+          onOpen={() => {
+            openCert(0);
+          }}
+        />
 
         <Box
           aria-roledescription="carousel"
@@ -173,7 +229,7 @@ function CertificationsSection(): React.JSX.Element {
                 "&::-webkit-scrollbar": { display: "none" },
               }}
             >
-              {CERTIFICATES.map((cert, index) => (
+              {OTHER_CERTIFICATES.map((cert, index) => (
                 <Box
                   key={cert.src}
                   ref={carousel.setSlideRef(index)}
@@ -186,7 +242,7 @@ function CertificationsSection(): React.JSX.Element {
                   <CertificateCard
                     cert={cert}
                     onOpen={() => {
-                      openCert(index);
+                      openCert(index + 1);
                     }}
                   />
                 </Box>
@@ -211,7 +267,7 @@ function CertificationsSection(): React.JSX.Element {
               >
                 <ChevronLeftIcon />
               </IconButton>
-              {CERTIFICATES.map((cert, index) => (
+              {OTHER_CERTIFICATES.map((cert, index) => (
                 <Box
                   key={cert.src}
                   component="button"
@@ -255,13 +311,13 @@ function CertificationsSection(): React.JSX.Element {
 
         <Box sx={{ display: { xs: "none", md: "block" } }}>
           <Grid container spacing={{ xs: 2, md: 3 }}>
-            {CERTIFICATES.map((cert, index) => (
+            {OTHER_CERTIFICATES.map((cert, index) => (
               <Grid size={{ md: 4, lg: 3 }} key={cert.src}>
                 <ScrollReveal direction="up" delay={index * 0.06} offset={40}>
                   <CertificateCard
                     cert={cert}
                     onOpen={() => {
-                      openCert(index);
+                      openCert(index + 1);
                     }}
                   />
                 </ScrollReveal>

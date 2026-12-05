@@ -13,10 +13,16 @@ import AboutPhotoCarousel from "./about-photo-carousel";
 
 // --- Stats Data ---
 const STATS = [
-  { value: 500, suffix: "+", label: "Happy Clients" },
-  { value: 8, suffix: "+", label: "Years Experience" },
-  { value: 50, suffix: "+", label: "Bridal Looks" },
-  { value: 100, suffix: "%", label: "Satisfaction" },
+  { value: 8, suffix: "+", label: "Years of Practice" },
+  { value: 10, suffix: "", label: "Professional Courses" },
+];
+
+// --- Story Copy ---
+const ABOUT_STORY: string[] = [
+  "It started in front of my own mirror. For years, makeup was how I got ready for the days that mattered to me, and soon it was how my closest friends got ready too. Before every birthday, wedding, and graduation, the same message would come: “Can you do mine?” I never said no.",
+  "Somewhere between those late-night sessions, I noticed something. It was never really about the lipstick. It was the moment my friend looked up, saw herself, and stood a little taller. I wanted to give that feeling to more people.",
+  "So at 34, I stopped treating it as a hobby. I wanted to deserve the trust people were giving me, so I went back to being a student. In 2026 I trained at Nix Institute of Beauty, the official makeup team behind Miss Universe Philippines, completing their 26-hour Professional Makeup Class and becoming an official part of the NIB team. I added masterclasses in eye artistry, airbrush, and hair: braiding, curling, vintage, classic, and updos. I wanted my years of instinct to stand on professional technique.",
+  "Today I bring you both: years of learning faces, skin, and emotions, and the training to do it right. On your big day I will be calm, on time, and fully present, and I will treat it like it is mine. Let's make you feel like the most beautiful version of yourself.",
 ];
 
 /** About section with bi-directional scroll animations and parallax. */
@@ -63,29 +69,24 @@ function AboutSection(): React.JSX.Element {
                   variant="h2"
                   sx={{ fontSize: { xs: "2rem", md: "3rem" }, mb: 3 }}
                 >
-                  Where Artistry Meets Elegance
+                  From My Own Mirror to Your Big Day
                 </Typography>
               </BoxReveal>
             </ScrollReveal>
 
             <ScrollReveal direction="up" delay={0.3}>
-              <Typography
-                variant="body1"
-                sx={{ color: "text.secondary", mb: 2 }}
-              >
-                With over 8 years of experience in the beauty industry, Rhoda
-                Cordova specializes in creating flawless, long-lasting makeup
-                looks that enhance your natural beauty. From intimate weddings
-                to high-fashion editorials, every face tells a unique story.
-              </Typography>
-              <Typography
-                variant="body1"
-                sx={{ color: "text.secondary", mb: 4 }}
-              >
-                Using only premium, skin-loving products, each session is
-                tailored to your personal style, skin type, and the occasion.
-                Because you deserve to feel confident and radiant.
-              </Typography>
+              {ABOUT_STORY.map((paragraph, index) => (
+                <Typography
+                  key={paragraph}
+                  variant="body1"
+                  sx={{
+                    color: "text.secondary",
+                    mb: index === ABOUT_STORY.length - 1 ? 4 : 2,
+                  }}
+                >
+                  {paragraph}
+                </Typography>
+              ))}
             </ScrollReveal>
 
             {/* --- Stats with NumberTicker --- */}

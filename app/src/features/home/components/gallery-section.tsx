@@ -27,7 +27,8 @@ const COLLECTION_LAYOUT: CollectionLayout[] = [
   { category: "Editorial", colsLg: 1, colsSm: 1, rowsLg: 1, rowsSm: 1 },
   { category: "Events", colsLg: 1, colsSm: 1, rowsLg: 1, rowsSm: 1 },
   { category: "Everyday", colsLg: 1, colsSm: 1, rowsLg: 1, rowsSm: 1 },
-  { category: "Lessons", colsLg: 2, colsSm: 1, rowsLg: 1, rowsSm: 1 },
+  { category: "Lessons", colsLg: 1, colsSm: 1, rowsLg: 1, rowsSm: 1 },
+  { category: "Trainings", colsLg: 1, colsSm: 2, rowsLg: 1, rowsSm: 1 },
 ];
 
 /** Portfolio highlights — one tile per collection, linking to that gallery. */
@@ -78,7 +79,7 @@ function GallerySection(): React.JSX.Element {
                 mx: "auto",
               }}
             >
-              Bridal, editorial, events, everyday glam, and lessons — each
+              Bridal, editorial, events, everyday glam, lessons, and trainings — each
               collection lives in its own gallery.
             </Typography>
           </ScrollReveal>

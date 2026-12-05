@@ -5,6 +5,7 @@
  */
 import { Box, Container, Typography, Stack, Chip, Button } from "@mui/material";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { ScrollReveal } from "@/components/magicui/scroll-reveal";
 import { BoxReveal } from "@/components/magicui/box-reveal";
 import { BorderBeam } from "@/components/magicui/border-beam";
@@ -14,21 +15,27 @@ interface PricingTier {
   name: string;
   tagline: string;
   price: string;
-  priceNote: string;
+  /** Shown after the price, e.g. "per head". */
+  priceSuffix: string;
+  /** Tier-specific exclusions shown alongside the shared fare note. */
+  exclusions?: string[];
   description: string;
   brands: string[];
   features: string[];
   popular?: boolean;
 }
 
+const FARE_NOTE = "Transportation fare not included";
+
 const PRICING_TIERS: PricingTier[] = [
   {
     name: "Bloom",
     tagline: "Everyday Glow",
-    price: "₱1,500",
-    priceNote: "per head, starting at",
+    price: "₱2,500",
+    priceSuffix: "per head",
+    exclusions: ["Hair styling not included"],
     description:
-      "Quality products that deliver a beautiful, natural finish. Perfect for party guests, casual events, or when you want to look polished without the premium price tag.",
+      "Quality products that deliver a beautiful, natural finish. Most often chosen for graduations and small events, party guests, or whenever you want to look polished without the premium price tag.",
     brands: [
       "Maybelline",
       "L'Oréal",
@@ -48,10 +55,10 @@ const PRICING_TIERS: PricingTier[] = [
     name: "Luxe",
     tagline: "Event Ready",
     price: "₱3,500",
-    priceNote: "per head, starting at",
+    priceSuffix: "per head",
     description:
       "Premium brands known for flawless HD coverage and long-lasting wear. Ideal for brides' entourage, debut celebrants, proms, and any occasion you want to look camera-ready.",
-    brands: ["MAC", "Charlotte Tilbury", "NARS", "Too Faced", "Urban Decay"],
+    brands: ["MAC", "NARS", "Too Faced", "Urban Decay"],
     features: [
       "Full face HD makeup application",
       "Premium lash application",
@@ -59,21 +66,22 @@ const PRICING_TIERS: PricingTier[] = [
       "Sculpted contouring & glass-skin highlight",
       "Lip liner & custom lip color mix",
       "One revision during session",
+      "Hair styling in your preferred design",
     ],
     popular: true,
   },
   {
     name: "Prestige",
     tagline: "Bridal Luxury",
-    price: "₱8,000",
-    priceNote: "bridal, starting at",
+    price: "₱25,000+",
+    priceSuffix: "bridal & wedding",
     description:
       "The finest luxury brands used by top editorial artists worldwide. Exclusively for brides, editorial shoots, and VIP clients who want nothing but perfection from prep to the last dance.",
     brands: [
-      "Pat McGrath Labs",
-      "Tom Ford",
+      "Charlotte Tilbury",
+      "Bobbi Brown",
+      "Estée Lauder",
       "Dior",
-      "Armani Beauty",
       "Natasha Denona",
     ],
     features: [
@@ -86,6 +94,8 @@ const PRICING_TIERS: PricingTier[] = [
       "Advanced sculpting & glass-skin highlight",
       "Brow sculpting & tinting",
       "On-call touch-up during event",
+      "Hair styling in your preferred design",
+      "Free makeup for the mother of the bride & groom",
     ],
   },
 ];
@@ -160,18 +170,23 @@ function PricingCard({ tier }: { tier: PricingTier }): React.JSX.Element {
       {/* --- Price --- */}
       <Box sx={{ mb: 3 }}>
         <Typography variant="caption" sx={{ color: "text.secondary" }}>
-          {tier.priceNote}
+          Starting at
         </Typography>
-        <Typography
-          variant="h3"
-          sx={{
-            fontWeight: 700,
-            color: "text.primary",
-            fontSize: { xs: "2rem", md: "2.5rem" },
-          }}
-        >
-          {tier.price}
-        </Typography>
+        <Box sx={{ display: "flex", alignItems: "baseline", flexWrap: "wrap", columnGap: 1 }}>
+          <Typography
+            variant="h3"
+            sx={{
+              fontWeight: 700,
+              color: "text.primary",
+              fontSize: { xs: "2rem", md: "2.5rem" },
+            }}
+          >
+            {tier.price}
+          </Typography>
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
+            {tier.priceSuffix}
+          </Typography>
+        </Box>
       </Box>
 
       {/* --- Description --- */}
@@ -228,6 +243,30 @@ function PricingCard({ tier }: { tier: PricingTier }): React.JSX.Element {
               sx={{ color: "text.secondary", fontSize: "0.85rem" }}
             >
               {feature}
+            </Typography>
+          </Box>
+        ))}
+      </Stack>
+
+      {/* --- Exclusions --- */}
+      <Stack
+        spacing={1}
+        sx={{ mb: 3, pt: 2, borderTop: 1, borderColor: "divider" }}
+      >
+        {[FARE_NOTE, ...(tier.exclusions ?? [])].map((note) => (
+          <Box key={note} sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+            <InfoOutlinedIcon
+              sx={{ fontSize: 16, color: "text.secondary", flexShrink: 0 }}
+            />
+            <Typography
+              variant="body2"
+              sx={{
+                color: "text.secondary",
+                fontSize: "0.8rem",
+                fontStyle: "italic",
+              }}
+            >
+              {note}
             </Typography>
           </Box>
         ))}
@@ -335,8 +374,10 @@ function PricingSection(): React.JSX.Element {
               fontSize: "0.8rem",
             }}
           >
-            Prices may vary based on location, group size, and additional
-            services. Contact me for a custom quote.
+            Wedding and bridal packages are priced per event — message me to
+            discuss your date, venue, and entourage. Transportation fare is not
+            included in any package. Other prices may vary based on location,
+            group size, and additional services.
           </Typography>
         </ScrollReveal>
       </Container>

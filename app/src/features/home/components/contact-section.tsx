@@ -91,7 +91,7 @@ function ContactSection(): React.JSX.Element {
     const hash = location.hash.replace("#contact-", "");
     if (["bloom", "luxe", "prestige"].includes(hash)) {
       const tierMap: Record<string, string> = {
-        bloom: "Bloom — Everyday Glow (₱1,500/head)",
+        bloom: "Bloom — Everyday Glow (₱2,500/head)",
         luxe: "Luxe — Event Ready (₱3,500/head)",
         prestige: "Prestige — Bridal Luxury (₱8,000)",
       };
@@ -373,8 +373,8 @@ function ContactSection(): React.JSX.Element {
                       <MenuItem value="">
                         <em>Select a package (optional)</em>
                       </MenuItem>
-                      <MenuItem value="Bloom — Everyday Glow (₱1,500/head)">
-                        Bloom — Everyday Glow (₱1,500/head)
+                      <MenuItem value="Bloom — Everyday Glow (₱2,500/head)">
+                        Bloom — Everyday Glow (₱2,500/head)
                       </MenuItem>
                       <MenuItem value="Luxe — Event Ready (₱3,500/head)">
                         Luxe — Event Ready (₱3,500/head)

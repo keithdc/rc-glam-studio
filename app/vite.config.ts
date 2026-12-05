@@ -15,6 +15,7 @@ const PORTFOLIO_FOLDERS = [
   "events",
   "everyday",
   "lessons",
+  "trainings",
 ] as const;
 
 const IMAGE_EXT = /\.(jpe?g|png|webp|gif)$/i;

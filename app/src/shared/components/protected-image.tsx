@@ -1,5 +1,5 @@
 /**
- * @file protected-image.tsx — Image with save-as deterrents and brand watermark
+ * @file protected-image.tsx — Image with save-as deterrents
  * @shared
  * @dependencies @mui/material
  *
@@ -13,19 +13,14 @@ interface ProtectedImageProps {
   alt: string;
   /** Stretch to fill the parent (thumbnails). Default true. */
   fill?: boolean;
-  /** Repeat a light "Rhoda Cordova MUA" overlay. Default true. */
-  watermark?: boolean;
   sx?: SxProps<Theme>;
 }
-
-const WATERMARK_COPIES = 18;
 
 /** Renders an image that cannot be easily saved via right-click or drag. */
 function ProtectedImage({
   src,
   alt,
   fill = true,
-  watermark = true,
   sx,
 }: ProtectedImageProps): React.JSX.Element {
   return (
@@ -55,40 +50,6 @@ function ProtectedImage({
           ...sx,
         }}
       />
-      {watermark && (
-        <Box
-          aria-hidden="true"
-          sx={{
-            position: "absolute",
-            inset: "-45%",
-            display: "flex",
-            flexWrap: "wrap",
-            alignContent: "center",
-            justifyContent: "center",
-            gap: { xs: 3, md: 5 },
-            transform: "rotate(-28deg)",
-            pointerEvents: "none",
-            opacity: 0.28,
-          }}
-        >
-          {Array.from({ length: WATERMARK_COPIES }, (_, index) => (
-            <Box
-              key={index}
-              component="span"
-              sx={{
-                fontFamily: "Playfair Display, serif",
-                fontSize: { xs: "0.7rem", md: "0.85rem" },
-                letterSpacing: "0.12em",
-                whiteSpace: "nowrap",
-                color: "#FFFFFF",
-                textShadow: "0 1px 2px rgba(26, 26, 46, 0.45)",
-              }}
-            >
-              Rhoda Cordova MUA
-            </Box>
-          ))}
-        </Box>
-      )}
       <Box
         aria-hidden="true"
         sx={{

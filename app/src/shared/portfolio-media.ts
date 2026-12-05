@@ -4,13 +4,16 @@
  * @dependencies virtual:portfolio-media
  */
 import portfolioMedia from "virtual:portfolio-media";
+import { getPortfolioVideos } from "@/shared/portfolio-videos";
+import { getAboutPhotos } from "@/shared/about-media";
 
 export type WorkCategory =
   | "Bridal"
   | "Editorial"
   | "Events"
   | "Everyday"
-  | "Lessons";
+  | "Lessons"
+  | "Trainings";
 
 export interface PortfolioPhoto {
   id: string;
@@ -18,6 +21,8 @@ export interface PortfolioPhoto {
   label: string;
   category: WorkCategory;
   aspect: "portrait" | "landscape" | "square";
+  /** Set for YouTube items; `src` is then the thumbnail. */
+  videoId?: string;
 }
 
 export interface CollectionPreview {
@@ -33,6 +38,7 @@ export const WORK_CATEGORIES: WorkCategory[] = [
   "Events",
   "Everyday",
   "Lessons",
+  "Trainings",
 ];
 
 const FOLDER_TO_CATEGORY: Record<keyof typeof portfolioMedia, WorkCategory> = {
@@ -41,6 +47,7 @@ const FOLDER_TO_CATEGORY: Record<keyof typeof portfolioMedia, WorkCategory> = {
   events: "Events",
   everyday: "Everyday",
   lessons: "Lessons",
+  trainings: "Trainings",
 };
 
 const PLACEHOLDER_LOOKS: Array<{
@@ -64,6 +71,7 @@ const PLACEHOLDER_LOOKS: Array<{
   { label: "Natural Dewy", category: "Everyday", aspect: "square" },
   { label: "Tutorial Session", category: "Lessons", aspect: "landscape" },
   { label: "Smokey Eye Class", category: "Lessons", aspect: "portrait" },
+  { label: "Masterclass Day", category: "Trainings", aspect: "portrait" },
 ];
 
 const CATEGORY_TO_FOLDER: Record<WorkCategory, keyof typeof portfolioMedia> = {
@@ -72,6 +80,7 @@ const CATEGORY_TO_FOLDER: Record<WorkCategory, keyof typeof portfolioMedia> = {
   Events: "events",
   Everyday: "everyday",
   Lessons: "lessons",
+  Trainings: "trainings",
 };
 
 /** Turns a file path like /portfolio/bridal/beach-wedding.jpg into a display label. */
@@ -88,37 +97,74 @@ export function isWorkCategory(value: string): value is WorkCategory {
   return WORK_CATEGORIES.includes(value as WorkCategory);
 }
 
-/** Cover card for each collection on the home highlights section. */
+/** About-page photos, mirrored into Lessons so the two never drift apart. */
+function getAboutLessonPhotos(): PortfolioPhoto[] {
+  return getAboutPhotos().map((photo, index) => ({
+    id: `lessons-about-${String(index)}`,
+    src: photo.src,
+    label: photo.label,
+    category: "Lessons" as const,
+    aspect: "square" as const,
+  }));
+}
+
+/** Folder photos for one collection, plus About photos for Lessons. */
+function getCategoryPhotos(
+  folder: keyof typeof portfolioMedia,
+  category: WorkCategory,
+): PortfolioPhoto[] {
+  const folderPhotos = portfolioMedia[folder].map((src, index) => ({
+    id: `${folder}-${String(index)}`,
+    src,
+    label: labelFromSrc(src),
+    category,
+    aspect: "portrait" as const,
+  }));
+  return category === "Lessons"
+    ? [...getAboutLessonPhotos(), ...folderPhotos]
+    : folderPhotos;
+}
+
+/** Cover card for each collection; prefers a photo, falls back to a video thumbnail. */
 export function getCollectionPreviews(): CollectionPreview[] {
+  const videos = getPortfolioVideos();
   return WORK_CATEGORIES.map((category) => {
     const folder = CATEGORY_TO_FOLDER[category];
-    const urls = portfolioMedia[folder];
+    const photos = getCategoryPhotos(folder, category);
+    const categoryVideos = videos.filter(
+      (video) => video.category === category,
+    );
     return {
       category,
       folder,
-      coverSrc: urls[0],
-      photoCount: urls.length,
+      coverSrc: photos[0]?.src ?? categoryVideos[0]?.thumbnailSrc,
+      photoCount: photos.length + categoryVideos.length,
     };
   });
 }
 
 /** Full gallery photos grouped by work type. */
 export function getPortfolioPhotos(): PortfolioPhoto[] {
-  return Object.entries(FOLDER_TO_CATEGORY).flatMap(([folder, category]) => {
-    const urls = portfolioMedia[folder as keyof typeof FOLDER_TO_CATEGORY];
-    return urls.map((src, index) => ({
-      id: `${folder}-${String(index)}`,
-      src,
-      label: labelFromSrc(src),
-      category,
-      aspect: "portrait" as const,
-    }));
-  });
+  return Object.entries(FOLDER_TO_CATEGORY).flatMap(([folder, category]) =>
+    getCategoryPhotos(folder as keyof typeof FOLDER_TO_CATEGORY, category),
+  );
 }
 
-/** Real photos plus placeholder tiles for collections that are still empty. */
+/** YouTube videos shaped as gallery items. */
+function getPortfolioVideoItems(): PortfolioPhoto[] {
+  return getPortfolioVideos().map((video) => ({
+    id: video.id,
+    src: video.thumbnailSrc,
+    label: video.label,
+    category: video.category,
+    aspect: video.aspect,
+    videoId: video.videoId,
+  }));
+}
+
+/** Photos and videos plus placeholder tiles for collections that are still empty. */
 export function getPortfolioGalleryItems(): PortfolioPhoto[] {
-  const realPhotos = getPortfolioPhotos();
+  const realPhotos = [...getPortfolioPhotos(), ...getPortfolioVideoItems()];
   const filledCategories = new Set(realPhotos.map((photo) => photo.category));
   const placeholders: PortfolioPhoto[] = PLACEHOLDER_LOOKS.filter(
     (look) => !filledCategories.has(look.category),

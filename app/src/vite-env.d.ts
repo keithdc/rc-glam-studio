@@ -11,6 +11,7 @@ declare module "virtual:portfolio-media" {
     events: string[];
     everyday: string[];
     lessons: string[];
+    trainings: string[];
   }
 
   const manifest: PortfolioManifest;

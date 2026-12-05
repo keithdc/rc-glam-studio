@@ -135,7 +135,6 @@ function AboutPhotoCarousel(): React.JSX.Element {
               <ProtectedImage
                 src={photo.src}
                 alt={photo.label}
-                watermark={false}
                 sx={{
                   width: "100%",
                   height: "100%",
@@ -271,7 +270,6 @@ function AboutPhotoCarousel(): React.JSX.Element {
             </IconButton>
             <ProtectedImage
               fill
-              watermark={false}
               src={activePhoto.src}
               alt={activePhoto.label}
               sx={{

@@ -12,6 +12,8 @@ export interface CertificateItem {
   hours: string;
   date: string;
   alt: string;
+  /** One-line summary shown on the featured card. */
+  highlight?: string;
 }
 
 interface CertificateCardProps {
