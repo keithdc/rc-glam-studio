@@ -150,7 +150,6 @@ const PRICING_TIERS: PricingTier[] = [
       "Unlimited revisions + touch-up kit",
       "Advanced sculpting & glass-skin highlight",
       "Brow sculpting & tinting",
-     ,
       "Hair styling in your preferred design",
       "Free makeup for the mother of the bride & groom",
     ],
