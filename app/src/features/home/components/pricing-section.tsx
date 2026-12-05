@@ -3,7 +3,9 @@
  * @feature home
  * @dependencies @mui/material, magicui components
  */
+import { useState } from "react";
 import { Box, Container, Typography, Stack, Chip, Button } from "@mui/material";
+import Grid from "@mui/material/Grid2";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import InfoOutlinedIcon from "@mui/icons-material/InfoOutlined";
 import { ScrollReveal } from "@/components/magicui/scroll-reveal";
@@ -25,6 +27,7 @@ interface PricingTier {
   popular?: boolean;
 }
 
+const BRAND_PREVIEW_COUNT = 8;
 const FARE_NOTE = "Transportation fare not included";
 
 const PRICING_TIERS: PricingTier[] = [
@@ -40,8 +43,19 @@ const PRICING_TIERS: PricingTier[] = [
       "Maybelline",
       "L'Oréal",
       "Issy & Co.",
-      "BLK Cosmetics",
+      "Colourette Cosmetics",
       "Happy Skin",
+      "Lovely Causemetics",
+      "Vice Cosmetics",
+      "Absidy Beauty",
+      "GRWM Cosmetics",
+      "Sunnies Face",
+      "Careline Cosmetics",
+      "Strokes Beauty Lab",
+      "Cloud Beauty",
+      "ColourPop",
+      "Detail Cosmetics",
+      "Sea Makeup",
     ],
     features: [
       "Full face traditional makeup",
@@ -57,8 +71,39 @@ const PRICING_TIERS: PricingTier[] = [
     price: "₱3,500",
     priceSuffix: "per head",
     description:
-      "Premium brands known for flawless HD coverage and long-lasting wear. Ideal for brides' entourage, debut celebrants, proms, and any occasion you want to look camera-ready.",
-    brands: ["MAC", "NARS", "Too Faced", "Urban Decay"],
+      "Premium brands known for flawless HD coverage and long-lasting wear. Ideal for brides' entourage, debut celebrants, proms, and any occasion you want to look camera-ready. We use a mix of local and international brands for this service.",
+    brands: [
+      "Dior",
+      "MAC",
+      "Charlotte Tilbury",
+      "Natasha Denona",
+      "Makeup by Mario",
+      "NARS",
+      "Estée Lauder",
+      "Bobbi Brown",
+      "Morphe",
+      "Milani",
+      "ONE/SIZE",
+      "got2b",
+      "Embryolisse",
+      "Canmake",
+      "L.A. Girl Cosmetics",
+      "Maybelline",
+      "L'Oréal",
+      "Issy & Co.",
+      "Colourette Cosmetics",
+      "Happy Skin",
+      "Lovely Causemetics",
+      "Vice Cosmetics",
+      "Absidy Beauty",
+      "GRWM Cosmetics",
+      "Sunnies Face",
+      "Careline Cosmetics",
+      "Strokes Beauty Lab",
+      "Cloud Beauty",
+      "ColourPop",
+      "Detail Cosmetics",
+    ],
     features: [
       "Full face HD makeup application",
       "Premium lash application",
@@ -76,24 +121,36 @@ const PRICING_TIERS: PricingTier[] = [
     price: "₱25,000+",
     priceSuffix: "bridal & wedding",
     description:
-      "The finest luxury brands used by top editorial artists worldwide. Exclusively for brides, editorial shoots, and VIP clients who want nothing but perfection from prep to the last dance.",
+      "A curated mix of luxury and prestige brands, chosen for your skin and your day. Exclusively for brides, editorial shoots, and VIP clients who want nothing but perfection from prep to the last dance.",
     brands: [
-      "Charlotte Tilbury",
-      "Bobbi Brown",
-      "Estée Lauder",
       "Dior",
+      "MAC",
+      "Charlotte Tilbury",
       "Natasha Denona",
+      "Makeup by Mario",
+      "NARS",
+      "Estée Lauder",
+      "Bobbi Brown",
+      "Morphe",
+      "Milani",
+      "ONE/SIZE",
+      "got2b",
+      "Embryolisse",
+      "Benefit",
+      "Canmake",
+      "Huda Beauty",
+      "L.A. Girl Cosmetics",
     ],
     features: [
-      "Full face luxury airbrush application",
+      "Full face luxury makeup application — traditional makeup finish",
       "3D mink or silk lash application",
       "Flawless base for 14+ hour wear",
       "Pre-session skin prep & facial massage",
-      "Trial session included",
+      "Trial session not included (book separately below)",
       "Unlimited revisions + touch-up kit",
       "Advanced sculpting & glass-skin highlight",
       "Brow sculpting & tinting",
-      "On-call touch-up during event",
+     ,
       "Hair styling in your preferred design",
       "Free makeup for the mother of the bride & groom",
     ],
@@ -102,6 +159,12 @@ const PRICING_TIERS: PricingTier[] = [
 
 /** Individual pricing card component. */
 function PricingCard({ tier }: { tier: PricingTier }): React.JSX.Element {
+  const [showAllBrands, setShowAllBrands] = useState(false);
+  const hiddenBrandCount = Math.max(0, tier.brands.length - BRAND_PREVIEW_COUNT);
+  const visibleBrands = showAllBrands
+    ? tier.brands
+    : tier.brands.slice(0, BRAND_PREVIEW_COUNT);
+
   return (
     <Box
       sx={{
@@ -206,7 +269,7 @@ function PricingCard({ tier }: { tier: PricingTier }): React.JSX.Element {
           Brands We Use
         </Typography>
         <Stack direction="row" flexWrap="wrap" gap={0.5} sx={{ mt: 1 }}>
-          {tier.brands.map((brand) => (
+          {visibleBrands.map((brand) => (
             <Chip
               key={brand}
               label={brand}
@@ -220,6 +283,18 @@ function PricingCard({ tier }: { tier: PricingTier }): React.JSX.Element {
               }}
             />
           ))}
+          {hiddenBrandCount > 0 && (
+            <Chip
+              label={showAllBrands ? "Show less" : `+${String(hiddenBrandCount)} more`}
+              size="small"
+              color="primary"
+              variant="outlined"
+              onClick={(): void => {
+                setShowAllBrands((open) => !open);
+              }}
+              sx={{ fontSize: "0.7rem", height: 24 }}
+            />
+          )}
         </Stack>
       </Box>
 
@@ -282,6 +357,115 @@ function PricingCard({ tier }: { tier: PricingTier }): React.JSX.Element {
       >
         Book {tier.name}
       </Button>
+    </Box>
+  );
+}
+
+// --- Trial Makeup Session ---
+interface TrialBlock {
+  title: string;
+  items: string[];
+}
+
+const TRIAL_PRICE = "₱7,000";
+
+const TRIAL_BLOCKS: TrialBlock[] = [
+  {
+    title: "What to Expect",
+    items: [
+      "Duration: typically 1.5 to 3 hours for a full face of makeup and hairstyling.",
+      "Collaboration: you and your artist test products, adjust shades, experiment with the finish (airbrush vs. traditional), and refine the style based on your feedback.",
+      "Longevity test: keep the makeup on for the rest of the day to see how it wears, how it feels, and how it holds up in different lighting and humidity.",
+    ],
+  },
+  {
+    title: "When to Book",
+    items: [
+      "3 to 6 months before the wedding: great for an early look and product test.",
+      "2 to 3 months before: ideal once your dress, theme, and accessories are finalized.",
+    ],
+  },
+  {
+    title: "How to Prepare",
+    items: [
+      "What to wear: a white, cream, or neutral top with a neckline similar to your wedding dress.",
+      "Skin: arrive with clean, moisturized skin (or follow your artist's prep instructions) and avoid heavy new treatments right before.",
+      "What to bring: 3 to 5 inspiration photos, your hair accessories or veil, your jewelry, and a photo of your dress.",
+      "Companions: bring at most one trusted second opinion rather than a large group.",
+    ],
+  },
+];
+
+/** Trial makeup session details shown below the package cards. */
+function TrialSessionCard(): React.JSX.Element {
+  return (
+    <Box
+      sx={{
+        mt: { xs: 3, md: 5 },
+        p: { xs: 3, md: 4 },
+        borderRadius: 3,
+        border: 1,
+        borderColor: "divider",
+        bgcolor: "background.paper",
+      }}
+    >
+      <Box
+        sx={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          gap: 1,
+          mb: 3,
+        }}
+      >
+        <Box>
+          <Typography variant="h5" sx={{ fontWeight: 600 }}>
+            Trial Makeup Session
+          </Typography>
+          <Typography
+            variant="body2"
+            sx={{ color: "primary.main", fontStyle: "italic" }}
+          >
+            Recommended for brides before the big day
+          </Typography>
+        </Box>
+        <Typography variant="h4" sx={{ fontWeight: 700 }}>
+          {TRIAL_PRICE}
+        </Typography>
+      </Box>
+      <Grid container spacing={{ xs: 3, md: 4 }}>
+        {TRIAL_BLOCKS.map((block) => (
+          <Grid key={block.title} size={{ xs: 12, md: 4 }}>
+            <Typography
+              variant="overline"
+              sx={{ color: "primary.main", letterSpacing: 2, fontSize: "0.7rem" }}
+            >
+              {block.title}
+            </Typography>
+            <Stack spacing={1.25} sx={{ mt: 1 }}>
+              {block.items.map((item) => (
+                <Box key={item} sx={{ display: "flex", gap: 1 }}>
+                  <CheckCircleIcon
+                    sx={{
+                      fontSize: 16,
+                      color: "primary.main",
+                      mt: 0.3,
+                      flexShrink: 0,
+                    }}
+                  />
+                  <Typography
+                    variant="body2"
+                    sx={{ color: "text.secondary", fontSize: "0.85rem" }}
+                  >
+                    {item}
+                  </Typography>
+                </Box>
+              ))}
+            </Stack>
+          </Grid>
+        ))}
+      </Grid>
     </Box>
   );
 }
@@ -361,6 +545,10 @@ function PricingSection(): React.JSX.Element {
             </Box>
           ))}
         </Box>
+
+        <ScrollReveal direction="up" delay={0.2}>
+          <TrialSessionCard />
+        </ScrollReveal>
 
         {/* --- Note --- */}
         <ScrollReveal direction="up" delay={0.4}>
