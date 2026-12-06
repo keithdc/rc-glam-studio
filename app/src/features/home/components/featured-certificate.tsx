@@ -68,7 +68,7 @@ function FeaturedCertificate({
               {cert.course}
             </Typography>
             <Typography variant="body2" sx={{ color: "text.secondary", mt: 1 }}>
-              Nix Institute of Beauty · {cert.hours} of mentorship
+              Nix Institute of Beauty
             </Typography>
             <Typography variant="body2" sx={{ color: "text.secondary" }}>
               {cert.date}

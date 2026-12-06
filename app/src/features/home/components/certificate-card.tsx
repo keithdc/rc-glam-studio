@@ -9,7 +9,6 @@ import ProtectedImage from "@/shared/components/protected-image";
 export interface CertificateItem {
   src: string;
   course: string;
-  hours: string;
   date: string;
   alt: string;
   /** One-line summary shown on the featured card. */
@@ -88,7 +87,7 @@ function CertificateCard({
           variant="caption"
           sx={{ color: "text.secondary", display: "block", mt: 0.5 }}
         >
-          Nix Institute of Beauty · {cert.hours}
+          Nix Institute of Beauty
         </Typography>
         <Typography variant="caption" sx={{ color: "text.secondary" }}>
           {cert.date}
